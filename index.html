@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gold Country Locations — Every Place in the Database</title>
+<title>Gold Country Places — Every Place in the Database</title>
 <meta name="description" content="Browse every place in the Gold Country events database: historical markers, wineries, restaurants, diners and sights across the Mother Lode and the Sierra foothills — each with its own page.">
-<link rel="canonical" href="https://locations.fiddletowngazette.com/">
+<link rel="canonical" href="https://places.fiddletowngazette.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Fiddletown Gazette">
 <meta property="og:title" content="Places of the Gold Country — Every Place in the Database">
 <meta property="og:description" content="Browse every place in the Gold Country database: historical markers, wineries, restaurants, diners and sights across the Mother Lode and the Sierra foothills — each with its own page.">
-<meta property="og:url" content="https://locations.fiddletowngazette.com/">
+<meta property="og:url" content="https://places.fiddletowngazette.com/">
 <meta property="og:image" content="https://locations.fiddletowngazette.com/places-icon-512.png">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="/places-favicon.ico" sizes="any">
@@ -26,10 +26,10 @@
 :root{
   --bg:#fffdf7; --paper:#fffaf0; --card:#ffffff; --ink:#241a12; --muted:#6b5d4f; --line:#e8ddc9;
   --gold:#b7791f; --gold-bg:#fff3cf; --rust:#9c3d1e; --rust-bg:#fdeee8; --teal:#2f5d50; --teal-bg:#e6f0eb;
-  --chip:#f3ead6; --shadow:0 10px 30px rgba(60,35,0,.08);
+  --chip:#f3ead6; --town:#eae5db; --shadow:0 10px 30px rgba(60,35,0,.08);
 }
 @media (prefers-color-scheme: dark){
-  :root{ --bg:#171310; --paper:#1e1915; --card:#241e19; --ink:#f5ead8; --muted:#c9b8a3; --line:#3d332a; --gold:#e9b44c; --gold-bg:#332a15; --rust:#ff9a7a; --rust-bg:#3a2018; --teal:#8fd0b8; --teal-bg:#1e332c; --chip:#2e2720; --shadow:0 10px 30px rgba(0,0,0,.35); }
+  :root{ --bg:#171310; --paper:#1e1915; --card:#241e19; --ink:#f5ead8; --muted:#c9b8a3; --line:#3d332a; --gold:#e9b44c; --gold-bg:#332a15; --rust:#ff9a7a; --rust-bg:#3a2018; --teal:#8fd0b8; --teal-bg:#1e332c; --chip:#2e2720; --town:#272219; --shadow:0 10px 30px rgba(0,0,0,.35); }
 }
 *{box-sizing:border-box} html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Source Serif 4",Georgia,serif;line-height:1.55}
@@ -94,10 +94,28 @@ h1{font-family:"Playfair Display",Georgia,serif;font-size:clamp(38px,6vw,64px);l
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
 .filters button{min-height:38px;padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;cursor:pointer;font-size:13.5px}
 .filters button.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* Pill groups (Dave, Nov 29, 2026): three whisper tints so the eye can tell the groups apart — categories cream, towns warm gray, map-app pale green-blue (the Visited bar family). Selected state stays the dark ink pill in every group. */
+#pills button:not(.active){background:var(--chip)}
+.towns button:not(.active){background:var(--town)}
+.mappref button:not(.active){background:var(--teal-bg)}
+/* Pull-to-refresh (Dave, Nov 29, 2026 — inherited behavior on every database
+   page): pull down at the top of the list to re-fetch the feed. State —
+   pills, search, visited/saved — is preserved; no trigger in a detail view
+   or the photo viewer. */
+.ptr{position:fixed;top:10px;left:50%;transform:translate(-50%,-64px);z-index:95;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-family:Inter,system-ui,sans-serif;font-size:13.5px;font-weight:700;box-shadow:var(--shadow);opacity:0;transition:transform .18s ease,opacity .18s ease;pointer-events:none;white-space:nowrap}
+.ptr.show{opacity:1}
+
 .filters button:focus-visible,.search:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .towns{margin-top:8px}
 .towns button{font-size:12.5px;min-height:34px;padding:6px 11px}
 .towns button.towns-toggle{border-style:dashed;font-weight:600}
+/* Towns | Counties toggle (Dave, Nov 29, 2026): segmented control in the towns group's warm-gray family */
+.geotoggle{display:inline-flex;background:var(--town);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;align-items:center}
+.towns .geotoggle button{border:none;background:transparent;min-height:30px;padding:4px 12px;font-size:12.5px}
+.towns .geotoggle button:not(.active){background:transparent}
+.towns .geotoggle button.active{background:var(--ink);color:var(--bg)}
+.towns button.countychip{border-style:dashed;font-weight:700}
+
 .count{font-family:Inter,sans-serif;font-size:13px;color:var(--muted);margin-top:10px}
 .count:empty{margin:0}
 .grid{margin-top:18px}
@@ -109,6 +127,7 @@ h1{font-family:"Playfair Display",Georgia,serif;font-size:clamp(38px,6vw,64px);l
 .card[data-cat="winery"]{border-top-color:var(--rust)}
 .card[data-cat="food"]{border-top-color:var(--gold)}
 .card[data-cat="sight"]{border-top-color:var(--ink)}
+.card[data-cat="road"]{border-top-color:#46698a}
 .card.hash-highlight{outline:3px solid var(--gold);outline-offset:3px;box-shadow:0 0 0 7px var(--gold-bg),var(--shadow)}
 .photofig{margin:0}
 .photo-btn{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer}
@@ -198,13 +217,13 @@ a[href^="tel:"]{color:inherit;text-decoration:underline;text-decoration-thicknes
 <div class="wrap" id="list-view">
   <div class="hero">
     <div class="hero-brand">
-      <img class="hero-icon" src="/icon-places.svg" alt="Gold Country Locations icon — a gold map pin with a star cut into it" width="72" height="72">
+      <img class="hero-icon" src="/icon-places.svg" alt="Gold CountryPlaces icon — a gold map pin with a star cut into it" width="72" height="72">
       <div>
         <div class="kicker">Gold Country · Places</div>
         <h1>Places of the Gold Country</h1>
       </div>
     </div>
-    <p class="lede">Every place in the database — <strong>historical markers, wineries, diners, distilleries and sights</strong> across the Mother Lode and the Sierra foothills. Every place has its own page; tap a card for the full story, or copy its link to share it.</p>
+    <p class="lede">Every place in the database — <strong>historical markers, wineries, diners, distilleries, sights and great California roads</strong> across the Mother Lode, the Sierra foothills and beyond. Every place has its own page; tap a card for the full story, or copy its link to share it.</p>
     <p class="hero-link">Looking for what's going on? <a href="https://events.fiddletowngazette.com/">Browse the Gold Country events calendar →</a></p>
     <p class="hero-summary"><span class="pill" id="hero-summary">Loading places…</span></p>
   </div>
@@ -269,6 +288,7 @@ a[href^="tel:"]{color:inherit;text-decoration:underline;text-decoration-thicknes
 </div>
 
 <script async src="https://visitor-counter.dave-5d7.workers.dev/beacon.js" data-site="gold-country-events"></script>
+<div id="ptr" class="ptr" aria-hidden="true"><span id="ptr-label">Pull to refresh</span></div>
 <script>
 (function(){
 "use strict";
@@ -283,11 +303,15 @@ function esc(s){ return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</
 function normName(s){ return (s||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,' ').trim(); }
 
 /* ---------- categories (client-side derivation; the live table has no category column) ---------- */
+/* Roads (Dave, Nov 29, 2026): the California Roads catalog — category 'road'
+   in the table is authoritative; this slug set is the fallback derivation. */
+var ROAD_SLUGS = {"highway-36-red-bluff-to-fortuna":1,"highway-130-mt-hamilton-road":1,"highway-1-leggett-section":1,"highway-1-north-san-francisco-to-leggett":1,"highway-1-big-sur":1,"highway-25-hollister-to-parkfield":1,"highway-175-hopland-grade":1,"bitterwater-road":1,"highway-26-pioneer-to-mokelumne-hill":1,"pine-flat-road":1,"mosquito-road-placerville":1,"highway-190-sequoia-national-forest":1,"highway-229-rossis-driveway":1,"highway-245-woodlake-to-pinehurst":1,"boyd-road-drum-valley-road":1,"highway-180-kings-canyon":1,"hudson-ranch-road-cerro-noroeste":1,"lonoak-road-king-city":1,"peachy-canyon-adelaida-loop":1,"black-mountain-road-pozo":1,"highway-155-woody-to-lake-isabella":1,"gold-lakes-highway":1,"highway-49-little-dragon":1,"highway-49-nevada-city-to-downieville":1,"highway-4-ebbetts-pass":1,"highway-89-monitor-pass":1,"highway-108-sonora-pass":1,"skaggs-springs-road":1,"sherman-pass-nine-mile-canyon":1,"jesus-maria-road":1,"cat-creek-road":1,"panther-creek-road":1,"salt-springs-road":1,"omo-ranch-road":1,"north-south-road":1,"mormon-emigrant-trail":1,"highway-9-saratoga-to-santa-cruz":1,"skyline-boulevard-highway-35":1,"tunitas-creek-road":1,"kings-mountain-road":1,"highway-92-half-moon-bay-to-san-mateo":1,"highway-1-san-francisco-to-santa-cruz":1,"pescadero-creek-road":1,"mckean-road-san-jose":1,"tiger-creek-road":1,"ellis-road":1,"bear-river-road":1,"silver-fork-road":1,"wentworth-springs-road":1,"ice-house-road":1,"highway-84-la-honda-road":1,"old-la-honda-road":1,"page-mill-road":1,"alpine-road-west":1,"stage-road-san-gregorio-pescadero":1,"highway-236-china-grade-big-basin":1,"bear-creek-road-boulder-creek":1,"uvas-road":1,"mosquito-ridge-road":1};
 var WINERY_NAMES = {'lusso della terra':1, 'chateau davell':1, 'home of the zin man':1, 'cantiga wineworks':1, 'wine tree farm':1, 'wine tree farm — amador city store':1};
 /* Eateries whose names carry no food signal at all (chains and proper names) —
    classified food by slug so they never land in Sights & viewpoints. */
 var FOOD_SLUGS = {'big-a-root-beer':1, 'covers-apple-ranch':1, 'grounds':1, 'la-hacienda-de-los-velardes':1, 'local-press':1, 'louie-olivers':1, 'mcdonalds':1, 'starbucks':1, 'subway':1, 'plate-88':1, 'seven-sisters':1, 'the-armory':1, 'the-green-room-social-club':1, 'the-kilted-viking':1, 'the-parlor':1, 'the-service-station':1, 'the-standard-pour':1};
 function categoryOf(r){
+  if(ROAD_SLUGS[r.slug]) return 'road';
   var host = '';
   try{ host = r.website_url ? new URL(r.website_url).hostname.replace(/^www\./,'') : ''; }catch(e){}
   if(host === 'hmdb.org') return 'marker';
@@ -319,13 +343,17 @@ var CATS = [
   {id:'italian', label:'Italian'},
   {id:'steakhouse', label:'Steakhouse'},
   {id:'other', label:'Other'},
-  {id:'sight', label:'Sights & viewpoints'}
+  {id:'sight', label:'Sights & viewpoints'},
+  {id:'road',  label:'Roads'},
+  {id:'overlooks', label:'Scenic overlooks'},
+  {id:'pullouts', label:'Marked pullouts'},
+  {id:'lakes', label:'Lakes'}
 ];
-var CAT_LABEL = {marker:'Historical marker', winery:'Winery & vineyard', food:'Food, drink & stays', sight:'Sights & viewpoints'};
+var CAT_LABEL = {marker:'Historical marker', winery:'Winery & vineyard', food:'Food, drink & stays', sight:'Sights & viewpoints', road:'Road'};
 var TAGS = {
-  burger: {"ikedas":1,"friar-tucks":1,"wise-villa-winery":1,"old-town-grill":1,"shoestring":1,"88-giant-burgers-to-go":1,"kennedys-pioneer-burger":1,"mel-and-fayes-diner":1,"sizemores-country-store":1,"cavanas-pub-and-grub":1,"marlene-and-glens-diner":1,"helwig-winery":1,"villa-toscano-winery-bistro":1,"the-end-of-nowhere":1,"websters-country-burger-drive-in":1,"frosty":1,"ironstone-vineyards":1,"diamondback-grill":1,"jamestown-frosty":1,"lake-alpine-lodge":1,"walker-burger":1,"bootleggers-old-town-tavern":1,"south-pine-cafe":1,"giant-burger-arnold":1,"rojos-tavern":1,"sno-flake-drive-in":1,"tahoe-bros-charbroiled-burgers":1,"cold-water-brewery-and-grill":1,"california-burger-company":1,"cutthroat-tavern":1,"buena-vista-store":1,"acorn-ridge-casino-stonecreek-kitchen":1,"angies-place":1,"patio-drive-in":1,"crazy-eddies-panini-grill":1,"gooneys-bar-and-grill":1,"murphys-pourhouse":1,"cooks-station":1,"hams-station-cafe":1,"the-lube-room-saloon":1,"lucky-beaver-bar-and-burger":1,"burger-lounge":1,"berts-caf\u00e9":1,"flight-deck-grill-and-golf-club":1,"gibsons-roadhouse-cafe":1,"sierra-house-pub-and-eatery":1},
+  burger: {"ikedas":1,"friar-tucks":1,"wise-villa-winery":1,"old-town-grill":1,"shoestring":1,"88-giant-burgers-to-go":1,"kennedys-pioneer-burger":1,"mel-and-fayes-diner":1,"sizemores-country-store":1,"cavanas-pub-and-grub":1,"marlene-and-glens-diner":1,"helwig-winery":1,"villa-toscano-winery-bistro":1,"the-end-of-nowhere":1,"websters-country-burger-drive-in":1,"frosty":1,"ironstone-vineyards":1,"diamondback-grill":1,"jamestown-frosty":1,"lake-alpine-lodge":1,"walker-burger":1,"bootleggers-old-town-tavern":1,"south-pine-cafe":1,"giant-burger-arnold":1,"rojos-tavern":1,"sno-flake-drive-in":1,"tahoe-bros-charbroiled-burgers":1,"cold-water-brewery-and-grill":1,"california-burger-company":1,"cutthroat-tavern":1,"buena-vista-store":1,"acorn-ridge-casino-stonecreek-kitchen":1,"angies-place":1,"patio-drive-in":1,"crazy-eddies-panini-grill":1,"gooneys-bar-and-grill":1,"murphys-pourhouse":1,"cooks-station":1,"hams-station-cafe":1,"the-lube-room-saloon":1,"lucky-beaver-bar-and-burger":1,"burger-lounge":1,"berts-caf\u00e9":1,"flight-deck-grill-and-golf-club":1,"gibsons-roadhouse-cafe":1,"jones-store":1,"red-dirt-saloon-and-grill":1,"sierra-house-pub-and-eatery":1},
   pizza: {"gold-dust-pizza":1,"round-table-pizza-jackson":1,"rays-take-and-bake-pizza-jackson":1,"rays-take-and-bake-pizza-pioneer":1,"pine-grove-pizza":1,"paisanos-pizzeria":1,"crush-pizzeria":1,"moonrise-pizza":1,"mikes-pizza":1,"round-table-pizza-angels-camp":1,"murphys-pizza-co":1,"pizza-factory-arnold":1,"rolling-dough-pizza":1,"casa-piedra-pizzeria":1,"round-table-pizza-valley-springs":1,"firewood":1,"st-charles-saloon":1,"round-table-pizza-placerville":1,"pizza-factory-placerville":1,"bene-ristorante-italiano":1,"spankys-pizza":1,"pizza-plus-placerville":1,"indian-pizza-and-bar":1,"pizza-norcia":1,"wallys-pizza-bar":1,"pizza-factory-cameron-park":1,"base-camp-pizza-co":1,"lake-tahoe-pizza-company":1,"slice-of-sierra-pizza":1,"round-table-pizza-south-lake-tahoe":1,"blue-dog-pizza-midtown":1,"blue-dog-pizza-stateline":1,"old-town-pizza-auburn":1,"coyote-pizzeria":1,"round-table-pizza-auburn":1,"main-street-pizza-colfax":1,"il-pizzaiolo":1,"lamppost-pizza":1,"tuscany-gardens-pizzeria":1,"bicycle-thief":1,"round-table-pizza-grass-valley":1,"miner-moes-pizza":1,"three-forks-bakery-and-brewing":1,"the-pizza-joint":1,"mikes-pizza-of-sonora":1,"round-table-pizza-sonora":1,"pizza-factory-twain-harte":1,"pizza-plus-jamestown":1,"formaggio-pizza-express":1,"sierra-taphouse-and-pizza":1,"emberz":1,"pizza-factory-mariposa":1,"mariposa-take-n-bake-pizza":1,"the-grove-house":1},
-  saloon: {"buena-vista-store":1,"the-lube-room-saloon":1,"murphys-historic-hotel-and-saloon":1,"branding-iron-saloon":1,"iron-door-saloon":1,"jack-douglass-saloon":1,"st-charles-saloon":1,"golden-gate-saloon-holbrooke-hotel":1,"hotel-leger-restaurant-and-saloon":1,"georgetown-hotel-and-saloon":1,"serventes-saloon":1,"the-national-bar":1,"poor-reds-bar-b-q":1,"the-howards-mystic-saloon":1},
+  saloon: {"buena-vista-store":1,"the-lube-room-saloon":1,"murphys-historic-hotel-and-saloon":1,"branding-iron-saloon":1,"iron-door-saloon":1,"jack-douglass-saloon":1,"st-charles-saloon":1,"golden-gate-saloon-holbrooke-hotel":1,"hotel-leger-restaurant-and-saloon":1,"georgetown-hotel-and-saloon":1,"serventes-saloon":1,"the-national-bar":1,"poor-reds-bar-b-q":1,"the-howards-mystic-saloon":1,"red-dirt-saloon-and-grill":1},
   roadhouse: {"gibsons-roadhouse-cafe":1,"poor-reds-bar-b-q":1,"pjs-roadhouse":1,"miners-roadhouse-140":1}
 };
 /* classifier pills (Dave, Nov 24, 2026): signal-based, not slug lists.
@@ -363,6 +391,39 @@ function isSteakhouse(r){
   if(/steakhouse/i.test(t) && !/steakhouse[^.!?]{0,60}burgers?\b/i.test(t)) return true;
   return false;
 }
+/* Scenic overlooks + Marked pullouts (Dave, Nov 27, 2026): two sights-side
+   pills. Overlook = a designated scenic overlook / vista / observation site
+   (developed: panels, deck, facilities, a park); Pullout = a marked roadside
+   pullout (signed or inventoried turnout whose substance is parking + view).
+   The Nov 27 pullout entry authored the kind phrase into each new record's
+   short description ("designated scenic overlook" / "marked pullout"); the
+   slug sets cover the pre-existing sights whose text predates the phrases.
+   Sights fitting neither (observatory, museum, geologic site) carry
+   no pill, per Dave's ruling. */
+var OVERLOOK_SLUGS = { 'donnell-vista': 1, 'leavitt-falls-vista-point': 1 };
+var PULLOUT_SLUGS = { 'cape-horn-vista': 1, 'sr-4-vista-turnout-at-spicer-meadow-rd': 1 };
+function isOverlook(r){
+  if(r._cat!=='sight') return false;
+  if(OVERLOOK_SLUGS[r.slug]) return true;
+  return /scenic overlook/i.test(r.short_description||'');
+}
+function isPullout(r){
+  if(r._cat!=='sight') return false;
+  if(PULLOUT_SLUGS[r.slug]) return true;
+  return /marked (roadside )?pullout/i.test(r.short_description||'');
+}
+
+/* Lakes (Dave, Nov 29, 2026): a sights-side pill for lakes and reservoirs
+   that are places in their own right — destination/recreation lakes where
+   the lake itself is the place. NOT dams, not plaques about events at a
+   lake, not viewpoints over one (those stay overlooks/pullouts), not
+   lakeside businesses, not roads that end at one. Name/description signals
+   overmatch all of those, so the pill is a verified slug set, STEAK_SLUGS
+   style: most qualifiers are HMdb records whose plaque subject IS the
+   lake, so this classifier deliberately admits marker records. New lake
+   records join by slug when a sweep verifies the lake itself is the place. */
+var LAKE_SLUGS = { 'don-pedro-lake': 1, 'jenkinson-lake': 1, 'lake-tahoe': 1, 'mosquito-lakes': 1, 'the-story-under-the-lake': 1 , 'bear-river-reservoir': 1, 'lake-isabella': 1, 'union-valley-reservoir': 1, 'ice-house-reservoir': 1, 'loon-lake': 1, 'caples-lake': 1, 'silver-lake': 1, 'pardee-reservoir': 1, 'camanche-reservoir': 1, 'calero-reservoir': 1, 'lexington-reservoir': 1, 'uvas-reservoir': 1, 'chesbro-reservoir': 1, 'folsom-lake': 1, 'pinecrest-lake': 1, 'spicer-meadow-reservoir': 1, 'lake-alpine': 1, 'tulloch-reservoir': 1, 'new-hogan-lake': 1, 'lake-amador': 1, 'scotts-flat-reservoir': 1, 'rollins-reservoir': 1, 'lake-clementine': 1, 'englebright-lake': 1, 'new-bullards-bar-reservoir': 1, 'beardsley-reservoir': 1, 'cherry-lake': 1, 'french-meadows-reservoir': 1, 'clear-lake': 1, 'lake-berryessa': 1, 'echo-lake': 1, 'anderson-reservoir': 1, 'coyote-lake': 1, 'stevens-creek-reservoir': 1 };
+function isLake(r){ return !!LAKE_SLUGS[r.slug]; }
 /* Asian (Dave, Nov 24): the umbrella over every Asian-cuisine restaurant —
    all of Chinese, plus Japanese/sushi, Thai, Vietnamese, Korean, Indian,
    Nepalese/Himalayan, Laotian, Filipino-led and Mongolian places. Strong
@@ -385,6 +446,9 @@ var TAGFNS = {
   asian: isAsian,
   italian: isItalian,
   steakhouse: isSteakhouse,
+  overlooks: isOverlook,
+  pullouts: isPullout,
+  lakes: isLake,
   other: function(r){
     if(r._cat!=='food') return false;
     for(var t in TAGS){ if(TAGS[t][r.slug]) return false; }
@@ -397,16 +461,21 @@ function inCat(r, cat){
   if(TAGFNS[cat]) return TAGFNS[cat](r);
   return r._cat===cat;
 }
+/* Winery region filter — RETIRED Nov 25, 2026 (Dave's scoping ruling).
+   It existed for the hours when one page spanned two territories; with
+   Santa Cruz & South Bay Places live and each front end scoped to its own
+   territory (see the filter at data load), there is one region here and
+   nothing left to filter. */
 
 
 /* ---------- state ---------- */
 var rows = [], bySlug = {}, evByLoc = {}, eventsLoaded = false;
-var state = { q:'', cat:'all', town:'', shown: PAGE, hideVisited:false };
+var state = { q:'', cat:'all', town:'', county:'', geoMode:'towns', shown: PAGE, hideVisited:false };
 try{
   var saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
-  if(saved){ state.q = saved.q||''; state.cat = saved.cat||'all'; state.town = saved.town||''; state.hideVisited = !!saved.hideVisited; }
+  if(saved){ state.q = saved.q||''; state.cat = saved.cat||'all'; state.town = saved.town||''; state.county = saved.county||''; state.geoMode = (saved.geoMode==='counties') ? 'counties' : 'towns'; state.hideVisited = !!saved.hideVisited; }
 }catch(e){}
-function saveState(){ try{ localStorage.setItem(LS_KEY, JSON.stringify({q:state.q, cat:state.cat, town:state.town, hideVisited:state.hideVisited})); }catch(e){} }
+function saveState(){ try{ localStorage.setItem(LS_KEY, JSON.stringify({q:state.q, cat:state.cat, town:state.town, county:state.county, geoMode:state.geoMode, hideVisited:state.hideVisited})); }catch(e){} }
 
 /* ---------- visited (Burgers guide pattern, Nov 24, 2026) ---------- */
 var VISITED_KEY='gcloc.visited.v1';
@@ -559,6 +628,7 @@ function filtered(){
   return rows.filter(function(r){
     if(state.hideVisited && visited[r.slug]) return false;
     if(!inCat(r, state.cat)) return false;
+    if(state.county && (r.region||'')!==state.county) return false;
     if(state.town && (r.city||'')!==state.town) return false;
     if(q && r._hay.indexOf(q)===-1) return false;
     return true;
@@ -569,13 +639,14 @@ function facetTowns(){
   rows.forEach(function(r){
     if(state.hideVisited && visited[r.slug]) return;
     if(!inCat(r, state.cat)) return;
+    if(state.county && (r.region||'')!==state.county) return;
     if(q && r._hay.indexOf(q)===-1) return;
     if(r.city) counts[r.city]=(counts[r.city]||0)+1;
   });
   return counts;
 }
 function renderPills(){
-  var counts={all:0, marker:0, winery:0, food:0, sight:0, burger:0, pizza:0, saloon:0, roadhouse:0, chinese:0, asian:0, italian:0, steakhouse:0, other:0};
+  var counts={all:0, marker:0, winery:0, food:0, sight:0, road:0, burger:0, pizza:0, saloon:0, roadhouse:0, chinese:0, asian:0, italian:0, steakhouse:0, other:0, overlooks:0, pullouts:0, lakes:0};
   rows.forEach(function(r){ if(state.hideVisited && visited[r.slug]) return; counts.all++; counts[r._cat]++; for(var t in TAGS){ if(TAGS[t][r.slug]) counts[t]++; } for(var f in TAGFNS){ if(TAGFNS[f](r)) counts[f]++; } });
   var html='';
   CATS.forEach(function(c){
@@ -588,7 +659,6 @@ function renderPills(){
   renderTowns();
   renderFilterSummary();
 }
-
 /* ---------- Filter collapse on scroll (Dave, Nov 24 2026) ----------
    Scrolling down collapses the controls to a single summary row that still
    shows what's active; tapping it expands the full filters in place;
@@ -598,6 +668,7 @@ function catLabel(){ for(var i=0;i<CATS.length;i++) if(CATS[i].id===state.cat) r
 function activeFilterCount(){
   var n = 0;
   if(state.cat !== 'all') n++;
+  if(state.county) n++;
   if(state.town) n++;
   if(state.q) n++;
   if(state.hideVisited) n++;
@@ -607,6 +678,7 @@ function renderFilterSummary(){
   var t = document.getElementById('filtersum-text'), badge = document.getElementById('filtersum-n');
   if(!t) return;
   var parts = [catLabel()];
+  if(state.county) parts.push(state.county);
   if(state.town) parts.push(state.town);
   if(state.q) parts.push('\u201C' + state.q + '\u201D');
   if(state.hideVisited) parts.push('Visited hidden');
@@ -735,7 +807,61 @@ function nearestTowns(town, counts){
    morning cap condition (which left filtered views uncapped): the collapse
    now holds under category filters and search too, with every town still
    one tap away behind the expander. */
+
+/* Towns | Counties toggle (Dave, Nov 29, 2026): the geographic pill group
+   has two modes. Towns mode is the original behavior; Counties mode shows
+   a pill per county (region values ending in " County") with live counts.
+   Picking a county filters the results AND narrows the town pills to the
+   towns inside it — county, then town drill-down. A town selection that
+   falls outside the picked county is cleared rather than landing on an
+   empty list. Mode + county persist with the other filters. */
+function geoToggleHTML(){
+  return '<span class="geotoggle" role="group" aria-label="Browse by towns or counties">'
+    +'<button type="button" data-geo="towns" class="'+(state.geoMode==='towns'?'active':'')+'" aria-pressed="'+(state.geoMode==='towns')+'">Towns</button>'
+    +'<button type="button" data-geo="counties" class="'+(state.geoMode==='counties'?'active':'')+'" aria-pressed="'+(state.geoMode==='counties')+'">Counties</button></span>';
+}
+function wireGeoToggle(){
+  townsEl.querySelectorAll('button[data-geo]').forEach(function(b){
+    b.addEventListener('click', function(){ var v=b.getAttribute('data-geo'); if(state.geoMode!==v){ state.geoMode=v; saveState(); renderTowns(); } });
+  });
+}
+function facetCounties(){
+  var q=normName(state.q), counts={};
+  rows.forEach(function(r){
+    if(state.hideVisited && visited[r.slug]) return;
+    if(!inCat(r, state.cat)) return;
+
+    if(q && r._hay.indexOf(q)===-1) return;
+    var rg=r.region||'';
+    if(/ County$/.test(rg)) counts[rg]=(counts[rg]||0)+1;
+  });
+  return counts;
+}
+function renderCountyPills(){
+  var counts=facetCounties();
+  if(state.county && !counts[state.county]){ state.county=''; saveState(); }
+  var names=Object.keys(counts).sort();
+  var html=geoToggleHTML()+'<button type="button" data-county="" class="'+(state.county===''?'active':'')+'" aria-pressed="'+(state.county==='')+'">All counties</button>';
+  names.forEach(function(cn){
+    html+='<button type="button" data-county="'+esc(cn)+'" class="'+(state.county===cn?'active':'')+'" aria-pressed="'+(state.county===cn)+'">'+esc(cn)+' ('+counts[cn]+')</button>';
+  });
+  townsEl.innerHTML=html;
+  wireGeoToggle();
+  townsEl.querySelectorAll('button[data-county]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var v=b.getAttribute('data-county');
+      state.county=(state.county===v && v!=='') ? '' : v;
+      if(state.county && state.town){
+        var inCounty=false;
+        rows.forEach(function(r){ if(r.city===state.town && r.region===state.county) inCounty=true; });
+        if(!inCounty) state.town='';
+      }
+      townsOpen=false; state.shown=PAGE; saveState(); renderTowns(); renderGrid(true); scrollToResults();
+    });
+  });
+}
 function renderTowns(){
+  if(state.geoMode==='counties'){ renderCountyPills(); return; }
   var counts=facetTowns();
   if(state.town && !counts[state.town]){ state.town=''; saveState(); }
   var names=Object.keys(counts).sort();
@@ -753,7 +879,7 @@ function renderTowns(){
   } else {
     shown=[state.town].concat(nearestTowns(state.town, counts));
   }
-  var html='<button type="button" data-town="" class="'+(state.town===''?'active':'')+'" aria-pressed="'+(state.town==='')+'">All towns</button>';
+  var html=geoToggleHTML()+(state.county ? '<button type="button" data-county-clear="1" class="countychip" title="Clear the county filter">'+esc(state.county)+' \u2715</button>' : '')+'<button type="button" data-town="" class="'+(state.town===''?'active':'')+'" aria-pressed="'+(state.town==='')+'">All towns</button>';
   shown.forEach(function(t){
     html+='<button type="button" data-town="'+esc(t)+'" class="'+(state.town===t?'active':'')+'" aria-pressed="'+(state.town===t)+'">'+esc(t)+' ('+counts[t]+')</button>';
   });
@@ -766,6 +892,9 @@ function renderTowns(){
   });
   var tg=townsEl.querySelector('button[data-towns-toggle]');
   if(tg) tg.addEventListener('click', function(){ townsOpen=!townsOpen; renderTowns(); });
+  wireGeoToggle();
+  var cc=townsEl.querySelector('button[data-county-clear]');
+  if(cc) cc.addEventListener('click', function(){ state.county=''; townsOpen=false; state.shown=PAGE; saveState(); renderTowns(); renderGrid(true); scrollToResults(); });
 }
 /* Preferred map app — the Burgers guide pattern (Nov 24, 2026): one
    device-saved choice drives every map link. The storage key is SHARED with
@@ -802,7 +931,7 @@ function renderDetailInfo(r){
   }
   if(r.website_url){
     var label=r.website_url; try{ label=new URL(r.website_url).hostname.replace(/^www\./,''); }catch(e){}
-    var what = r._cat==='marker' ? 'Marker record at HMdb' : 'Visit website';
+    var what = r._cat==='marker' ? 'Marker record at HMdb' : (r._cat==='road' && /facebook\.com/.test(r.website_url||'') ? 'Source: Tim Mayhew on Facebook' : 'Visit website');
     rowsHtml+=infoRow('Website','<a href="'+esc(r.website_url)+'" target="_blank" rel="noopener">'+esc(label)+'</a><span class="info-sub">'+what+'</span>');
   }
   var area=[r.city, r.region].filter(Boolean).join(' · ');
@@ -841,11 +970,29 @@ function cardHTML(r){
   return h;
 }
 function scrollToResults(){
-  var controls=document.querySelector('.controls');
-  var sticky=controls && window.getComputedStyle(controls).position==='sticky';
-  var offset=sticky ? controls.getBoundingClientRect().height : 0;
-  var y=grid.getBoundingClientRect().top + window.scrollY - offset - 8;
-  window.scrollTo(0, Math.max(0, y));
+  var controls=document.getElementById('controls');
+  /* Filter-change reset (Dave, Nov 27, 2026): a pill change lands the reader
+     on the FIRST item of the new result set, directly under the collapsed
+     sticky filter row. The previous version measured against the expanded
+     filter block and let the layout shift afterwards (collapse animation /
+     scroll anchoring), which left the first card a full screen below the
+     fold — the reader's "scroll position is unchanged" bug. So: end any
+     manual expansion, settle the collapsed state instantly, then measure
+     and scroll once the settled layout is in place. Search typing and the
+     search clear button deliberately never call this (Dave, Nov 24, 2026). */
+  if(controls && (window.scrollY||0) > 40 && !controls.classList.contains('collapsed')){
+    fsManualOpen = false;
+    finishFsState(true);
+    var sum=document.getElementById('filtersum');
+    if(sum) sum.setAttribute('aria-expanded','false');
+    renderFilterSummary();
+  }
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){
+    var sticky=controls && window.getComputedStyle(controls).position==='sticky';
+    var offset=sticky ? controls.getBoundingClientRect().height : 0;
+    var y=grid.getBoundingClientRect().top + window.scrollY - offset - 8;
+    window.scrollTo(0, Math.max(0, y));
+  }); });
 }
 function renderGrid(reset){
   if(!dataReady) return;
@@ -948,6 +1095,21 @@ function setDetailPhoto(idx){
 function showDetail(slug){
   var r=bySlug[slug];
   if(!r){ if(dataReady) showList(false); return; }
+  /* Long description on demand (Dave bug report, Nov 28, 2026): the
+     background sweep that merges long descriptions can take seconds on a
+     phone, and a detail opened before it lands showed only the short
+     description — the reader's "detail pages show the short text" bug.
+     Fetch this record's long text directly (one row, fast) and re-render
+     when it arrives. */
+  if(!r.long_description && !r._longTried){
+    r._longTried=true;
+    fetchJSON(BASE+'locations?select=long_description&id=eq.'+r.id).then(function(one){
+      if(one && one[0] && one[0].long_description){
+        r.long_description=one[0].long_description;
+        if(currentDetail===slug) showDetail(slug);
+      }
+    }).catch(function(){});
+  }
   currentDetail=slug;
   listView.style.display='none'; detailView.hidden=false;
   $('detail-loading').hidden=true; $('detail-body').hidden=false;
@@ -1113,6 +1275,43 @@ if(detailVisitedBtn){ detailVisitedBtn.addEventListener('click', function(){
 moreBtn.addEventListener('click', function(){ state.shown+=PAGE; renderGrid(false); });
 window.addEventListener('resize', (function(){ var t; return function(){ clearTimeout(t); t=setTimeout(function(){ if(dataReady && !currentDetail) renderGrid(false); }, 250); }; })());
 
+
+/* ---------- pull-to-refresh (Dave, Nov 29, 2026) ---------- */
+(function(){
+  var ptr=$('ptr'), label=$('ptr-label'), startY=null, pulling=false, busy=false, THRESH=72;
+  function atTop(){ return (window.scrollY||document.documentElement.scrollTop||0)<=0; }
+  function canPull(){ return !busy && dataReady && !currentDetail && viewer.hidden; }
+  function hide(){ ptr.classList.remove('show'); ptr.style.transform=''; }
+  document.addEventListener('touchstart', function(e){
+    if(!canPull() || !atTop()){ startY=null; pulling=false; return; }
+    startY=e.touches[0].clientY; pulling=true; ptr._ready=false;
+  }, {passive:true});
+  document.addEventListener('touchmove', function(e){
+    if(!pulling || startY===null) return;
+    var dy=e.touches[0].clientY-startY;
+    if(dy<=0 || !atTop()){ hide(); return; }
+    if(e.cancelable) e.preventDefault();
+    var d=Math.min(dy,110);
+    ptr.style.transform='translate(-50%,'+(d-64)+'px)';
+    ptr.classList.add('show');
+    ptr._ready = dy>=THRESH;
+    label.textContent = ptr._ready ? 'Release to refresh' : 'Pull to refresh';
+  }, {passive:false});
+  document.addEventListener('touchend', function(){
+    if(!pulling) return;
+    pulling=false;
+    var ready=ptr._ready; ptr._ready=false; startY=null;
+    if(!ready || !canPull()){ hide(); return; }
+    busy=true;
+    label.textContent='Refreshing…';
+    ptr.classList.add('show'); ptr.style.transform='translate(-50%,0)';
+    refreshPlaces().then(function(){ busy=false; hide(); label.textContent='Pull to refresh'; });
+  });
+})();
+function refreshPlaces(){
+  return loadLocations().then(function(all){ ingestLocations(all); }).catch(function(){});
+}
+
 /* ---------- boot: route first, then data ---------- */
 var initialRoute=routeSlug();
 if(initialRoute){
@@ -1132,12 +1331,18 @@ window.addEventListener('hashchange', function(){
   else showList(true);
 });
 
-loadLocations().then(function(all){
-  rows=all;
+function ingestLocations(all){
+  /* Territory scope (Dave's scoping ruling, Nov 25, 2026): one shared
+     database, separate front ends, each showing only its own territory.
+     The southern counties (Santa Clara, Santa Cruz, San Mateo) surface
+     only on Santa Cruz & South Bay Places (places.lenwoodgazette.com);
+     this Gold Country front end excludes them at load. */
+  var SOUTHERN = {'Santa Clara County':1, 'Santa Cruz County':1, 'San Mateo County':1};
+  rows=all.filter(function(r){ return !SOUTHERN[r.region]; });
   rows.forEach(function(r){
     /* The locations.category column (added + backfilled Nov 24, 2026) is authoritative;
        categoryOf() remains only as the fallback for a row that arrives without one. */
-    r._cat=(r.category==='marker'||r.category==='winery'||r.category==='food'||r.category==='sight') ? r.category : categoryOf(r); bySlug[r.slug]=r;
+    r._cat=(r.category==='marker'||r.category==='winery'||r.category==='food'||r.category==='sight'||r.category==='road') ? r.category : categoryOf(r); bySlug[r.slug]=r;
     r._nn=normName(r.name);
     r._hay=normName([r.name,r.city,r.region,r.address,r.short_description].join(' '));
   });
@@ -1159,10 +1364,12 @@ loadLocations().then(function(all){
   loadEvents().then(applyEvents).catch(function(){ eventsLoaded=true; });
   loadGalleryExtras().catch(function(){});
   loadLongDescriptions().catch(function(){});
-}).catch(function(){
+}
+function bootLoadError(){
   grid.innerHTML='<p class="empty">Couldn’t reach the locations database just now — please reload to try again.</p>';
   countEl.textContent='';
-});
+}
+loadLocations().then(ingestLocations).catch(bootLoadError);
 })();
 </script>
 </body>
