@@ -313,7 +313,7 @@ html{overscroll-behavior-y:none}
       </div>
     </div>
     <p class="lede">Every place in the database — <strong>historical markers, wineries, diners, distilleries, sights and great California roads</strong> across the Mother Lode, the Sierra foothills and beyond. Every place has its own page; tap a card for the full story, or copy its link to share it.</p>
-    <p class="hero-link">Looking for what's going on? <a href="https://events.fiddletowngazette.com/">Browse the Gold Country events calendar →</a></p>
+    <p class="hero-link">From the <a href="https://fiddletowngazette.com/">Fiddletown Gazette</a>. Looking for what's going on? <a href="https://events.fiddletowngazette.com/">Browse the Gold Country events calendar →</a></p>
     <p class="hero-summary"><span class="pill" id="hero-summary">Loading places…</span></p>
   </div>
   <div class="controls" id="controls">
@@ -340,7 +340,7 @@ html{overscroll-behavior-y:none}
     <p class="ovmap-cap" id="ovmap-cap">The map loads as you scroll to it.</p>
     <div class="ovmap" id="ovmap"></div>
   </section>
-  <footer>Places are drawn live from the Gold Country places database — the same records the Fiddletown Gazette prints from. Marker texts and photos come from the Historical Marker Database (HMdb) unless credited otherwise. <a href="https://events.fiddletowngazette.com/">Events calendar →</a></footer>
+  <footer>Places are drawn live from the Gold Country places database — the same records the Fiddletown Gazette prints from. Marker texts and photos come from the Historical Marker Database (HMdb) unless credited otherwise. <a href="https://fiddletowngazette.com/">Fiddletown Gazette →</a> · <a href="https://events.fiddletowngazette.com/">Events calendar →</a> · <a href="https://places.lenwoodgazette.com/">Lenwood Places →</a></footer>
 </div>
 
 <div id="detail-view" hidden>
@@ -2330,7 +2330,7 @@ document.addEventListener('keydown', function(e){
    impossible; if the copy is somehow still stale after that, a quiet pill
    offers the refresh by tap. A foreground check that finds a detail view
    open shows the pill instead of yanking the page. */
-var BUILD = '202612222008';
+var BUILD = '202612241803';
 (function(){
   var GUARD = 'gcdb.reloadedFor';
   function servedBuild(html){ var m = /var BUILD = '([0-9]+)'/.exec(html); return m ? m[1] : null; }
