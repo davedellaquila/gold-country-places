@@ -25,11 +25,11 @@
 <style>
 :root{
   --bg:#fffdf7; --paper:#fffaf0; --card:#ffffff; --ink:#241a12; --muted:#6b5d4f; --line:#e8ddc9;
-  --gold:#b7791f; --gold-bg:#fff3cf; --rust:#9c3d1e; --rust-bg:#fdeee8; --teal:#2f5d50; --teal-bg:#e6f0eb; --teal-bg-0:rgba(230,240,235,0);
+  --gold:#b7791f; --gold-bg:#fff3cf; --rust:#9c3d1e; --rust-bg:#fdeee8; --teal:#2f5d50; --teal-bg:#e6f0eb;
   --chip:#f3ead6; --town:#eae5db; --shadow:0 10px 30px rgba(60,35,0,.08);
 }
 @media (prefers-color-scheme: dark){
-  :root{ --bg:#171310; --paper:#1e1915; --card:#241e19; --ink:#f5ead8; --muted:#c9b8a3; --line:#3d332a; --gold:#e9b44c; --gold-bg:#332a15; --rust:#ff9a7a; --rust-bg:#3a2018; --teal:#8fd0b8; --teal-bg:#173f31; --teal-bg-0:rgba(23,63,49,0); --chip:#3a2f22; --town:#33383c; --shadow:0 10px 30px rgba(0,0,0,.35); }
+  :root{ --bg:#171310; --paper:#1e1915; --card:#241e19; --ink:#f5ead8; --muted:#c9b8a3; --line:#3d332a; --gold:#e9b44c; --gold-bg:#332a15; --rust:#ff9a7a; --rust-bg:#3a2018; --teal:#8fd0b8; --teal-bg:#173f31; --chip:#3a2f22; --town:#33383c; --shadow:0 10px 30px rgba(0,0,0,.35); }
 }
 *{box-sizing:border-box} html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Source Serif 4",Georgia,serif;line-height:1.55}
@@ -53,12 +53,6 @@ h1{font-family:"Playfair Display",Georgia,serif;font-size:clamp(38px,6vw,64px);l
 .filtersum{display:flex;position:fixed;top:max(8px, env(safe-area-inset-top));left:50%;
   transform:translate(-50%,-130%);width:min(1084px, calc(100% - 36px));z-index:60;
   align-items:center;gap:10px;
-  /* The stuck bar's ground (Dave, Dec 30, 2026): the green,
-     as a gradient \u2014 opaque where the pills sit so nothing
-     behind the bar shows through, fading softly at its
-     lower edge into the page. The pills keep their own
-     surfaces; only the ground behind them changed. */
-  background:linear-gradient(to bottom, var(--teal-bg) 0%, var(--teal-bg) 58%, var(--teal-bg-0) 100%);
   border:1px solid transparent;border-radius:999px;padding:9px 8px 9px 16px;font-size:14px;
   color:var(--ink);cursor:pointer;text-align:left;min-height:44px;font-family:Inter,system-ui,sans-serif;
   box-shadow:none;pointer-events:none;transition:transform .24s ease}
@@ -3078,7 +3072,7 @@ document.addEventListener('keydown', function(e){
    impossible; if the copy is somehow still stale after that, a quiet pill
    offers the refresh by tap. A foreground check that finds a detail view
    open shows the pill instead of yanking the page. */
-var BUILD = '202612310512';
+var BUILD = '202612310555';
 (function(){
   var GUARD = 'gcdb.reloadedFor';
   function servedBuild(html){ var m = /var BUILD = '([0-9]+)'/.exec(html); return m ? m[1] : null; }
