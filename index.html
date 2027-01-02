@@ -1649,6 +1649,7 @@ function detentDisarmIfPast(){
   if ((window.scrollY || 0) >= L - 2) detentArmed = false;
 }
 window.addEventListener('pageshow', function(){ detentDisarmIfPast(); setTimeout(detentDisarmIfPast, 300); });
+window.addEventListener('pageshow', function(e){ if(e && e.persisted) repaintOverviewOnReturn(); });
 /* The pin must be INSTANT: window.scrollTo obeys the page's CSS
    smooth scrolling, so an animated pin never actually pinned \u2014 it
    restarted a ~300 ms ease on every scroll event during the hold and
@@ -2657,7 +2658,7 @@ function initOverviewMap(){
     setTimeout(function(){ if(ovMap) ovMap.invalidateSize(); }, 80);
   }).catch(function(){ var cap=$('ovmap-cap'); if(cap) cap.textContent='The map could not be loaded \u2014 the list above is complete.'; });
 }
-function paintOverviewMap(){
+function paintOverviewMap(keepView){
   if(!ovMap || !ovLayer || !ovPending) return;
   ovLayer.clearLayers();
   var pts=[], pins=[];
@@ -2668,8 +2669,26 @@ function paintOverviewMap(){
     addPin(ovMap, ovLayer, pins, ll, html, '#9c3d1e');
   });
   window.__ovPins=pts.length;
+  if(keepView) return;
   if(pts.length===1) ovMap.setView(pts[0], 13, {animate:false});
   else if(pts.length>1) ovMap.fitBounds(L.latLngBounds(pts), {padding:[26,26], maxZoom:14, animate:false});
+}
+/* Return repaint (Dave bug report, Jan 2, 2027): the overview pins are
+   canvas-drawn, and the browser can drop a hidden canvas's bitmap
+   while the detail view covers the list (or across a bfcache
+   restore) — tiles survive, pins vanish, and the signature check in
+   syncOverviewMap saw no reason to repaint. Whenever the list view
+   becomes visible again, repaint the pins from the last synced list
+   without moving the map, so caption and canvas agree. */
+function repaintOverviewOnReturn(){
+  if(!window.L || !ovMap || !ovLayer || !ovPending) return;
+  setTimeout(function(){
+    if(!ovMap) return;
+    try{ ovMap.invalidateSize(); }catch(e){}
+    var sig=[]; ovPending.forEach(function(r){ if(r.latitude!=null && r.longitude!=null) sig.push(r.slug); });
+    ovSig=sig.join(',');
+    paintOverviewMap(true);
+  }, 60);
 }
 (function(){
   var w=$('ovmap-wrap'); if(!w) return;
@@ -2853,6 +2872,7 @@ function showList(restore){
   var wasDetail=currentDetail;
   currentDetail=null; currentPhoto=null; currentGallery=[]; currentPhotoIdx=0;
   detailView.hidden=true; listView.style.display='';
+  repaintOverviewOnReturn();
   document.title=LIST_TITLE;
   if(visitedDirty){ visitedDirty=false; renderPills(); renderGrid(false); }
   if(!restore) return;
@@ -3244,7 +3264,7 @@ document.addEventListener('keydown', function(e){
    impossible; if the copy is somehow still stale after that, a quiet pill
    offers the refresh by tap. A foreground check that finds a detail view
    open shows the pill instead of yanking the page. */
-var BUILD = '202701020028';
+var BUILD = '202701021721';
 (function(){
   var GUARD = 'gcdb.reloadedFor';
   function servedBuild(html){ var m = /var BUILD = '([0-9]+)'/.exec(html); return m ? m[1] : null; }
