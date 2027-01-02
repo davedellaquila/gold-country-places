@@ -838,6 +838,11 @@ function isOutOfState(r){ return !!OOS_SLUGS[r.slug]; }
 var MUSEUM_SLUGS = {"j-monteverde-general-store-museum":1,"baldwin-house-and-tallac-museum":1,"california-state-mining-and-mineral-museum":1,"mariposa-museum-and-history-center":1,"railroad-and-transportation-museum":1,"western-america-skisport-museum":1,"placer-county-museum":1,"carnegie-museum":1,"the-gatekeepers-cabin-and-museum":1,"triton-museum-of-art":1,"downieville-museum":1,"jamestown-museum":1,"kennedy-mine":1,"railtown-1897":1,"empire-mine":1,"marshall-gold-discovery-state-historic-park":1,"columbia":1,"bodie-state-historic-park":1,"preston-castle":1,"chawse":1,"chew-kee-store":1,"hangtowns-gold-bug-park":1,"vikingsholm-a-scandinavian-castle":1,"california-big-trees-state-park":1,"lola-montez":1,"old-truckee-jail":1,"north-star-mine-powerhouse":1,"ironstone-vineyards":1,"maidu-interpretive-center":1,"amador-county-museum":1,"amador-whitney-museum":1,"angels-camp-museum":1,"calaveras-county-museum":1,"red-barn-museum":1,"murphys-old-timers-museum":1,"sierra-nevada-logging-museum":1,"tuolumne-county-museum":1,"veterans-memorial-military-museum":1,"sonora-fire-museum":1,"groveland-yosemite-gateway-museum":1,"tuolumne-city-memorial-museum":1,"northern-mariposa-county-history-center":1,"yosemite-museum":1,"yosemite-history-center":1,"grass-valley-museum":1,"firehouse-no-1-museum":1,"gold-rush-museum":1,"bernhard-museum-complex":1,"foresthill-divide-museum":1,"golden-drift-museum":1,"griffith-quarry-museum":1,"rocklin-history-museum":1,"lincoln-area-archives-museum":1,"fruitvale-schoolhouse-museum":1,"colfax-heritage-museum":1,"roseville-telephone-museum":1,"sierra-college-natural-history-museum":1,"lake-tahoe-historical-society-museum":1,"kentucky-mine-museum":1,"loyalton-museum":1,"underground-gold-miners-museum":1,"alpine-county-museum":1,"mono-county-museum":1,"mono-basin-history-museum":1,"mammoth-museum-hayden-cabin":1,"el-dorado-county-historical-museum":1,"fountain-and-tallman-museum":1,"gold-country-vintage-museum":1,"shenandoah-valley-museum":1,"hellman-ehrman-mansion":1,"watson-cabin-museum":1,"malakoff-diggins-state-historic-park":1,"donner-memorial-state-park-visitor-center":1,"folsom-history-museum":1,"folsom-prison-museum":1,"folsom-railroad-museum":1,"kidzone-museum":1,"museum-of-sierra-ski-history":1};
 function isMuseum(r){ return !!MUSEUM_SLUGS[r.slug]; }
 var TAGFNS = {
+  /* Marker dual membership (Dave, Jan 1, 2027 — "One record: the place
+     carries its marker"): a place record documenting a historical
+     marker (a `marker` object on the record) also belongs under the
+     Historical markers filter, alongside pure marker records. */
+  marker: function(r){ return r._cat==='marker' || !!r.marker; },
   museum: isMuseum,
   chinese: isChinese,
   asian: isAsian,
@@ -1430,7 +1435,7 @@ function facetTowns(){
 }
 function renderPills(){
   var counts={all:0, marker:0, winery:0, food:0, sight:0, road:0, burger:0, pizza:0, saloon:0, roadhouse:0, chinese:0, asian:0, italian:0, steakhouse:0, cafes:0, grills:0, mexican:0, museum:0, cider:0, bbq:0, sandwiches:0, poi:0, other:0, overlooks:0, pullouts:0, lakes:0, waterfalls:0, breweries:0, lodging:0, outofstate:0};
-  rows.forEach(function(r){ if(isOutOfState(r)){ if(state.hideVisited && visited[r.slug]) return; if(state.savedOnly && !savedSet[r.slug]) return; var oq=searchNorm(state.q); if(oq && r._hay.indexOf(oq)===-1) return; counts.outofstate++; return; } if(!passesExcept(r, 'cat')) return; counts.all++; counts[r._cat]++; if(r._cat!=='winery' && WINERY_NAMES[(r.name||'').toLowerCase()]) counts.winery++; for(var t in TAGS){ if(TAGS[t][r.slug]) counts[t]++; } for(var f in TAGFNS){ if(TAGFNS[f](r)) counts[f]++; } });
+  rows.forEach(function(r){ if(isOutOfState(r)){ if(state.hideVisited && visited[r.slug]) return; if(state.savedOnly && !savedSet[r.slug]) return; var oq=searchNorm(state.q); if(oq && r._hay.indexOf(oq)===-1) return; counts.outofstate++; return; } if(!passesExcept(r, 'cat')) return; counts.all++; counts[r._cat]++; if(r._cat!=='winery' && WINERY_NAMES[(r.name||'').toLowerCase()]) counts.winery++; for(var t in TAGS){ if(TAGS[t][r.slug]) counts[t]++; } for(var f in TAGFNS){ if(f!==r._cat && TAGFNS[f](r)) counts[f]++; } });
   var html='';
   CATS.forEach(function(c){
     html+='<button type="button" data-cat="'+c.id+'" class="'+(state.cat===c.id?'active':(counts[c.id]===0?'zero':''))+'" aria-pressed="'+(state.cat===c.id)+'">'+esc(c.label)+' ('+counts[c.id]+')'+((state.cat===c.id&&c.id!=='all')?'<span class="pillx" data-clearx="cat" role="button" aria-label="Clear category filter">&#10005;</span>':'')+'</button>';
@@ -1794,7 +1799,7 @@ function updateFsumFades(){
 var fsumSeg = null;
 function catCounts(){
   var counts={all:0, marker:0, winery:0, food:0, sight:0, road:0, burger:0, pizza:0, saloon:0, roadhouse:0, chinese:0, asian:0, italian:0, steakhouse:0, cafes:0, grills:0, mexican:0, museum:0, cider:0, bbq:0, sandwiches:0, poi:0, other:0, overlooks:0, pullouts:0, lakes:0, waterfalls:0, breweries:0, lodging:0, outofstate:0};
-  rows.forEach(function(r){ if(isOutOfState(r)){ if(state.hideVisited && visited[r.slug]) return; if(state.savedOnly && !savedSet[r.slug]) return; var oq=searchNorm(state.q); if(oq && r._hay.indexOf(oq)===-1) return; counts.outofstate++; return; } if(!passesExcept(r, 'cat')) return; counts.all++; counts[r._cat]++; if(r._cat!=='winery' && WINERY_NAMES[(r.name||'').toLowerCase()]) counts.winery++; for(var t in TAGS){ if(TAGS[t][r.slug]) counts[t]++; } for(var f in TAGFNS){ if(TAGFNS[f](r)) counts[f]++; } });
+  rows.forEach(function(r){ if(isOutOfState(r)){ if(state.hideVisited && visited[r.slug]) return; if(state.savedOnly && !savedSet[r.slug]) return; var oq=searchNorm(state.q); if(oq && r._hay.indexOf(oq)===-1) return; counts.outofstate++; return; } if(!passesExcept(r, 'cat')) return; counts.all++; counts[r._cat]++; if(r._cat!=='winery' && WINERY_NAMES[(r.name||'').toLowerCase()]) counts.winery++; for(var t in TAGS){ if(TAGS[t][r.slug]) counts[t]++; } for(var f in TAGFNS){ if(f!==r._cat && TAGFNS[f](r)) counts[f]++; } });
   return counts;
 }
 function fsumItemsHTML(items, current){
@@ -3239,7 +3244,7 @@ document.addEventListener('keydown', function(e){
    impossible; if the copy is somehow still stale after that, a quiet pill
    offers the refresh by tap. A foreground check that finds a detail view
    open shows the pill instead of yanking the page. */
-var BUILD = '202701012343';
+var BUILD = '202701020028';
 (function(){
   var GUARD = 'gcdb.reloadedFor';
   function servedBuild(html){ var m = /var BUILD = '([0-9]+)'/.exec(html); return m ? m[1] : null; }
